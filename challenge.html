@@ -7,51 +7,103 @@
 <title>终极智力闯关</title>
 <link rel="stylesheet" href="assets/style.css">
 <style>
-  body { background: linear-gradient(160deg,#eef2ff,#fdf4ff); min-height: 100vh; }
-  .wrap { max-width: 420px; margin: 0 auto; padding: 20px 16px 40px; }
+  body {
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(124,92,255,.28), transparent 60%),
+      radial-gradient(1000px 500px at -10% 30%, rgba(64,156,255,.22), transparent 60%),
+      radial-gradient(800px 500px at 50% 110%, rgba(255,77,109,.18), transparent 60%),
+      linear-gradient(165deg,#150d2e 0%, #241a4d 45%, #0f2340 100%);
+    min-height: 100vh;
+    color: #eef0ff;
+  }
+  body::before { /* 细网格纹理 */
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 34px 34px;
+  }
+
+  /* 浮动装饰粒子 */
+  .bg-deco { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .bg-deco .sp {
+    position: absolute; border-radius: 50%; opacity: .5;
+    background: radial-gradient(circle, #c4b5fd, transparent 70%);
+    animation: drift linear infinite;
+  }
+  .bg-deco .em { position: absolute; font-size: 26px; opacity: .18; animation: drift linear infinite; }
+  @keyframes drift {
+    0% { transform: translateY(20px) scale(1); }
+    50% { transform: translateY(-30px) scale(1.15); }
+    100% { transform: translateY(20px) scale(1); }
+  }
+
+  .wrap { max-width: 420px; margin: 0 auto; padding: 20px 16px 40px; position: relative; z-index: 1; }
 
   /* 顶栏：进度 + 分数 */
   .hud { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .hud .qno { font-size: 14px; color: #666; font-weight: 600; }
-  .hud .score { font-size: 14px; color: #7c5cff; font-weight: 700; }
+  .hud .qno {
+    font-size: 14px; color: #c4c9e8; font-weight: 600;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+    padding: 4px 14px; border-radius: 20px;
+  }
+  .hud .score { font-size: 14px; color: #7df5a8; font-weight: 700; }
 
   /* 倒计时条 */
-  .timer-wrap { height: 8px; background: #e5e5ea; border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
-  .timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg,#22c55e,#facc15,#ef4444); border-radius: 4px; transition: width .2s linear; }
-  .timer-bar.danger { background: #ef4444; }
+  .timer-wrap { height: 8px; background: rgba(255,255,255,.12); border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+  .timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg,#22c55e,#facc15,#ef4444); border-radius: 4px; transition: width .2s linear; box-shadow: 0 0 12px rgba(250,204,21,.5); }
+  .timer-bar.danger { background: #ef4444; box-shadow: 0 0 12px rgba(239,68,68,.6); }
 
   /* 题目卡 */
   .q-card {
-    background: #fff; border-radius: 18px; padding: 26px 20px; text-align: center;
-    box-shadow: 0 8px 30px rgba(120,80,255,.1); margin-bottom: 22px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 18px; padding: 26px 20px; text-align: center;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    margin-bottom: 22px;
     min-height: 120px; display: flex; align-items: center; justify-content: center;
   }
-  .q-card h2 { font-size: 20px; color: #333; line-height: 1.5; }
-  .q-tag { display: inline-block; font-size: 12px; color: #7c5cff; background: #f0edff; border-radius: 20px; padding: 3px 12px; margin-bottom: 10px; font-weight: 600; }
+  .q-card h2 { font-size: 20px; color: #f2f3ff; line-height: 1.5; text-shadow: 0 0 20px rgba(124,92,255,.35); }
+  .q-tag {
+    display: inline-block; font-size: 12px; color: #c4b5fd;
+    background: rgba(124,92,255,.22); border: 1px solid rgba(124,92,255,.4);
+    border-radius: 20px; padding: 3px 12px; margin-bottom: 10px; font-weight: 600;
+    box-shadow: 0 0 14px rgba(124,92,255,.25);
+  }
 
   .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .opt {
-    background: #fff; border: 2px solid #e8e8ee; border-radius: 14px;
-    padding: 18px 10px; font-size: 16px; font-weight: 600; color: #444;
-    cursor: pointer; transition: transform .1s, border-color .15s;
+    background: rgba(255,255,255,.05); border: 1.5px solid rgba(255,255,255,.16); border-radius: 14px;
+    padding: 18px 10px; font-size: 16px; font-weight: 600; color: #e6e8ff;
+    cursor: pointer; transition: transform .1s, border-color .15s, background .15s;
   }
   .opt:active { transform: scale(.95); }
-  .opt.correct { border-color: #22c55e; background: #f0fff4; color: #16a34a; }
-  .opt.wrong { border-color: #ef4444; background: #fff0f0; color: #dc2626; animation: wobble .4s; }
+  .opt.correct { border-color: #4ade80; background: rgba(34,197,94,.22); color: #86efac; box-shadow: 0 0 18px rgba(74,222,128,.35); }
+  .opt.wrong { border-color: #f87171; background: rgba(239,68,68,.2); color: #fca5a5; animation: wobble .4s; box-shadow: 0 0 18px rgba(239,68,68,.3); }
   @keyframes wobble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 
   /* 反馈条 */
   .feedback { text-align: center; font-size: 15px; font-weight: 600; margin-top: 16px; min-height: 24px; }
-  .feedback.ok { color: #16a34a; }
-  .feedback.bad { color: #dc2626; }
+  .feedback.ok { color: #4ade80; text-shadow: 0 0 12px rgba(74,222,128,.5); }
+  .feedback.bad { color: #f87171; text-shadow: 0 0 12px rgba(248,113,113,.5); }
 
   /* 开始页 */
-  .start-card { text-align: center; padding: 40px 20px; }
-  .start-card .em { font-size: 64px; }
-  .start-card h1 { font-size: 24px; margin: 14px 0 8px; color: #333; }
-  .start-card p { color: #888; font-size: 14px; line-height: 1.8; margin-bottom: 26px; }
-  .rule-row { text-align: left; font-size: 13px; color: #999; margin: 6px 10px; }
-  .rule-row b { color: #7c5cff; }
+  .start-card {
+    text-align: center; padding: 40px 20px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.13);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .start-card .em { font-size: 64px; filter: drop-shadow(0 0 24px rgba(124,92,255,.6)); }
+  .start-card h1 {
+    font-size: 24px; margin: 14px 0 8px; color: #f2f3ff;
+    text-shadow: 0 0 24px rgba(124,92,255,.5);
+  }
+  .start-card p { color: #a9b0d0; font-size: 14px; line-height: 1.8; margin-bottom: 26px; }
+  .rule-row { text-align: left; font-size: 13px; color: #8f97c0; margin: 6px 10px; }
+  .rule-row b { color: #c4b5fd; }
 
   /* 全屏层通用 */
   .screen {
@@ -150,6 +202,22 @@
 </style>
 </head>
 <body>
+
+<!-- 浮动装饰粒子 -->
+<div class="bg-deco">
+  <span class="sp" style="left:8%;  top:12%; width:6px;  height:6px;  animation-duration:7s;"></span>
+  <span class="sp" style="left:84%; top:20%; width:4px;  height:4px;  animation-duration:9s;"></span>
+  <span class="sp" style="left:72%; top:8%;  width:8px;  height:8px;  animation-duration:6s;"></span>
+  <span class="sp" style="left:16%; top:55%; width:5px;  height:5px;  animation-duration:8s;"></span>
+  <span class="sp" style="left:90%; top:65%; width:6px;  height:6px;  animation-duration:7s;"></span>
+  <span class="sp" style="left:30%; top:85%; width:4px;  height:4px;  animation-duration:10s;"></span>
+  <span class="sp" style="left:60%; top:92%; width:7px;  height:7px;  animation-duration:8s;"></span>
+  <span class="em" style="left:6%;  top:38%; animation-duration:11s;">🧠</span>
+  <span class="em" style="left:88%; top:44%; animation-duration:13s;">✨</span>
+  <span class="em" style="left:12%; top:78%; animation-duration:12s;">🔮</span>
+  <span class="em" style="left:78%; top:86%; animation-duration:10s;">⚡</span>
+  <span class="em" style="left:46%; top:6%;  animation-duration:14s;">📚</span>
+</div>
 
 <div class="wrap" id="app">
 
