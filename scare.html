@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>今日运势测试</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  body { background: linear-gradient(160deg,#eef2ff,#fdf4ff); min-height: 100vh; }
+  .wrap { max-width: 420px; margin: 0 auto; padding: 30px 20px; text-align: center; }
+
+  .fortune-card {
+    background: #fff; border-radius: 20px; padding: 30px 22px;
+    box-shadow: 0 8px 30px rgba(120,80,255,.12);
+    margin-bottom: 24px;
+  }
+  .fortune-card .icon { font-size: 64px; margin-bottom: 12px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .fortune-card h1 { font-size: 22px; color: #4a3f8f; margin-bottom: 8px; }
+  .fortune-card .desc { color: #888; font-size: 14px; line-height: 1.7; margin-bottom: 22px; }
+
+  .start-btn {
+    width: 100%; padding: 15px; border: none; border-radius: 40px;
+    background: linear-gradient(135deg,#7c5cff,#5b3df5);
+    color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(91,61,245,.35);
+  }
+  .start-btn:active { transform: scale(.97); }
+
+  .steps { text-align: left; margin: 8px 6px; }
+  .steps .step { font-size: 13px; color: #999; padding: 5px 0; }
+  .steps .step b { color: #7c5cff; }
+
+  /* 惊吓全屏 */
+  .scare {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #000;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    cursor: default; user-select: none;
+  }
+  .scare.show { display: flex; animation: shake .12s infinite; }
+  @keyframes shake {
+    0% { transform: translate(0,0); } 25% { transform: translate(-6px,4px); }
+    50% { transform: translate(5px,-4px); } 75% { transform: translate(-4px,-5px); }
+    100% { transform: translate(6px,3px); }
+  }
+  .scare .face {
+    font-size: 170px; line-height: 1;
+    filter: drop-shadow(0 0 40px rgba(255,0,0,.55));
+    animation: zoom .3s ease-out;
+  }
+  @keyframes zoom { 0% { transform: scale(.3); } 100% { transform: scale(1); } }
+  .scare .txt {
+    color: #fff; font-size: 26px; font-weight: 800; margin-top: 30px;
+    letter-spacing: 8px; text-shadow: 0 0 30px rgba(255,0,0,.8);
+  }
+  .scare .sub { color: #777; font-size: 13px; margin-top: 10px; }
+  .scare .close {
+    position: absolute; top: 18px; right: 22px;
+    color: #666; font-size: 30px; background: none; border: none; cursor: pointer;
+    padding: 8px; line-height: 1;
+  }
+  .scare .replay {
+    margin-top: 30px; padding: 10px 26px; border: 1px solid #444; border-radius: 30px;
+    background: none; color: #aaa; font-size: 14px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="fortune-card">
+    <div class="icon">🔮</div>
+    <h1>今日运势测试</h1>
+    <div class="desc">通过 AI 面相分析 + 手纹扫描<br>精准预测你今天的运势指数</div>
+    <button class="start-btn" id="startBtn">🔮 开始测试</button>
+  </div>
+
+  <div class="steps">
+    <div class="step"><b>步骤 1</b> 请将手机屏幕对准自己的脸（约 3 秒）</div>
+    <div class="step"><b>步骤 2</b> 保持不动，等待扫描完成</div>
+    <div class="step"><b>步骤 3</b> 揭晓你的今日运势</div>
+  </div>
+</div>
+
+<!-- 惊吓全屏 -->
+<div class="scare" id="scare">
+  <button class="close" id="closeBtn">✕</button>
+  <div class="face">👻</div>
+  <div class="txt">你 被 耍 了 !</div>
+  <div class="sub">这是个整蛊页面，别打我朋友 😆</div>
+  <button class="replay" id="replayBtn">🔁 再吓一次</button>
+</div>
+
+<script src="assets/scare-sound.js"></script>
+<script>
+var startBtn = document.getElementById('startBtn');
+var scare = document.getElementById('scare');
+var timer = null;
+var started = false;
+
+/* ================= 在这里改触发参数 ================= */
+var config = {
+  delayMs: 3500,   // 点击开始后多久触发（毫秒）
+  sound: true      // 是否播放尖叫音效
+};
+/* ================================================= */
+
+startBtn.addEventListener('click', function () {
+  if (started) return;
+  started = true;
+  startBtn.textContent = '🔍 正在扫描你的脸...';
+  startBtn.disabled = true;
+  startBtn.style.opacity = .7;
+
+  timer = setTimeout(function () {
+    scare.classList.add('show');
+    if (config.sound) window.ScareSound.play();
+    document.body.style.overflow = 'hidden';
+  }, config.delayMs);
+});
+
+// 逃生通道
+document.getElementById('closeBtn').addEventListener('click', function () {
+  clearTimeout(timer);
+  scare.classList.remove('show');
+  document.body.style.overflow = '';
+  if (started) {
+    startBtn.textContent = '😝 测试已结束（你被耍了）';
+    startBtn.disabled = true;
+  }
+});
+
+document.getElementById('replayBtn').addEventListener('click', function () {
+  if (config.sound) window.ScareSound.play();
+});
+</script>
+</body>
+</html>

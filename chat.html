@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>微信聊天</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  body { background: #ededed; }
+  .phone {
+    max-width: 420px; margin: 0 auto; background: #f7f7f7;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+
+  /* 聊天头部 */
+  .chat-head {
+    position: sticky; top: 0; z-index: 50;
+    background: #ededed; padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid #d8d8d8;
+  }
+  .chat-head .back { color: #576b95; font-size: 22px; text-decoration: none; line-height: 1; }
+  .chat-head .avatar {
+    width: 36px; height: 36px; border-radius: 6px; background: #576b95;
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;
+  }
+  .chat-head .name { font-size: 17px; font-weight: 600; color: #111; }
+
+  /* 消息区 */
+  .msgs { flex: 1; padding: 16px 14px; overflow-y: auto; }
+  .msg { display: flex; margin-bottom: 16px; }
+  .msg .bubble {
+    max-width: 68%; padding: 10px 13px; font-size: 16px; line-height: 1.5;
+    border-radius: 6px; position: relative; word-break: break-word;
+    outline: none; -webkit-user-modify: read-write;
+  }
+  .msg.mine { justify-content: flex-end; }
+  .msg.mine .bubble { background: #95ec69; border-top-right-radius: 2px; }
+  .msg.theirs { justify-content: flex-start; }
+  .msg.theirs .bubble { background: #fff; border-top-left-radius: 2px; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
+  .msg .del { display: none; color: #bbb; font-size: 14px; padding: 0 4px; align-self: center; cursor: pointer; }
+  .msg:hover .del { display: block; }
+  .msg .del:active { color: #e53935; }
+
+  /* 编辑工具条 */
+  .toolbar {
+    background: #fafafa; border-top: 1px solid #e0e0e0; padding: 8px 12px;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .toolbar input {
+    flex: 1; min-width: 120px; border: 1px solid #ddd; border-radius: 20px;
+    padding: 8px 14px; font-size: 14px; outline: none;
+  }
+  .toolbar .t-btn {
+    border: none; background: #576b95; color: #fff; border-radius: 20px;
+    padding: 8px 14px; font-size: 14px; cursor: pointer; white-space: nowrap;
+  }
+  .toolbar .t-btn.ghost { background: #e0e0e0; color: #333; }
+  .toolbar .t-btn:active { opacity: .8; }
+
+  .tip { padding: 6px 14px; font-size: 12px; color: #999; text-align: center; background: #f2f2f2; }
+  .tip span { color: #576b95; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="chat-head">
+    <a class="back" href="index.html">‹</a>
+    <div class="avatar" id="avatar">😏</div>
+    <div class="name" id="friendName">大聪明</div>
+  </div>
+
+  <div class="tip">💡 点消息文字可直接编辑，改完截图就能用<br>昵称 / 头像在下方可改</div>
+
+  <div class="msgs" id="msgs"></div>
+
+  <div class="toolbar">
+    <input id="nameInput" placeholder="改好友昵称" maxlength="12">
+    <button class="t-btn" id="applyName">改名</button>
+    <button class="t-btn" id="addMine">＋我说</button>
+    <button class="t-btn" id="addTheirs">＋TA说</button>
+    <button class="t-btn ghost" id="reset">重置</button>
+  </div>
+</div>
+
+<script>
+/* ================= 在这里改预设聊天 ================= */
+var config = {
+  friendName: '大聪明',
+  friendAvatar: '😏',
+  // from: 'mine'=绿色(我发的)  'theirs'=白色(对方发的)
+  messages: [
+    { from: 'theirs', text: '我跟你说，你昨晚做梦一直在喊别人名字' },
+    { from: 'mine',   text: '？？？我喊谁了' },
+    { from: 'theirs', text: '你自己心里没点数吗' },
+    { from: 'theirs', text: '还说你没女朋友，我都录下来了' },
+    { from: 'mine',   text: '大哥别发了，我妈在旁边！' },
+    { from: 'theirs', text: '阿姨您好，我是他女朋友 😊' }
+  ]
+};
+/* ================================================= */
+
+var msgsEl = document.getElementById('msgs');
+var friendNameEl = document.getElementById('friendName');
+var avatarEl = document.getElementById('avatar');
+
+friendNameEl.textContent = config.friendName;
+avatarEl.textContent = config.friendAvatar;
+
+function renderAll() {
+  msgsEl.innerHTML = '';
+  config.messages.forEach(function (m, i) {
+    var div = document.createElement('div');
+    div.className = 'msg ' + m.from;
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.contentEditable = 'true';
+    bubble.textContent = m.text;
+    bubble.addEventListener('input', function () { config.messages[i].text = bubble.textContent; });
+    var del = document.createElement('span');
+    del.className = 'del';
+    del.textContent = '✕';
+    del.addEventListener('click', function () { config.messages.splice(i, 1); renderAll(); });
+    div.appendChild(del);
+    div.appendChild(bubble);
+    msgsEl.appendChild(div);
+  });
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+document.getElementById('applyName').addEventListener('click', function () {
+  var v = document.getElementById('nameInput').value.trim();
+  if (v) friendNameEl.textContent = v;
+});
+document.getElementById('addMine').addEventListener('click', function () {
+  config.messages.push({ from: 'mine', text: '点我编辑内容…' });
+  renderAll();
+});
+document.getElementById('addTheirs').addEventListener('click', function () {
+  config.messages.push({ from: 'theirs', text: '点我编辑内容…' });
+  renderAll();
+});
+document.getElementById('reset').addEventListener('click', function () {
+  friendNameEl.textContent = config.friendName;
+  document.getElementById('nameInput').value = '';
+  renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>

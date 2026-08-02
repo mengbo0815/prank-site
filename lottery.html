@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>幸运大转盘</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  body { background: linear-gradient(160deg,#fff7e6,#ffe4c4); min-height: 100vh; }
+  .wrap { max-width: 420px; margin: 0 auto; padding: 20px 16px; text-align: center; }
+  .brand { font-size: 26px; font-weight: 800; color: #c62828; margin-bottom: 4px; }
+  .brand span { color: #ff8f00; }
+  .slogan { color: #8d6e63; font-size: 13px; margin-bottom: 24px; }
+
+  /* 转盘 */
+  .wheel-box { position: relative; width: 300px; height: 300px; margin: 0 auto 30px; }
+  .wheel {
+    width: 100%; height: 100%; border-radius: 50%;
+    position: relative; overflow: hidden;
+    border: 10px solid #ffb300;
+    box-shadow: 0 8px 30px rgba(255,179,0,.4);
+    background: #fff;
+    transition: transform 4s cubic-bezier(.17,.67,.12,.99);
+  }
+  .seg { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; transform-origin: 0 0; }
+  .seg span {
+    position: absolute; left: 0; right: 0; top: 20px;
+    text-align: center; font-size: 13px; font-weight: 700;
+    color: #4e342e; display: block;
+  }
+  .pointer {
+    position: absolute; left: 50%; top: -14px; transform: translateX(-50%);
+    border-left: 16px solid transparent; border-right: 16px solid transparent;
+    border-top: 34px solid #c62828; z-index: 10;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.3));
+  }
+  .pointer::after {
+    content: ""; position: absolute; left: -8px; top: -28px;
+    border-left: 8px solid transparent; border-right: 8px solid transparent;
+    border-top: 20px solid #ff5252;
+  }
+
+  .spin-btn {
+    width: 100%; max-width: 320px; padding: 15px; border-radius: 40px;
+    border: none; font-size: 20px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg,#ff5252,#d32f2f);
+    box-shadow: 0 6px 18px rgba(211,47,47,.4);
+    cursor: pointer;
+  }
+  .spin-btn:disabled { opacity: .6; }
+  .spin-btn:active { transform: scale(.97); }
+
+  /* 表单 */
+  .form-card { background: #fff; border-radius: 16px; padding: 24px 20px; box-shadow: 0 4px 16px rgba(0,0,0,.08); text-align: left; }
+  .form-card h3 { color: #c62828; margin-bottom: 16px; font-size: 18px; text-align: center; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; color: #888; margin-bottom: 6px; }
+  .field input {
+    width: 100%; padding: 12px 14px; border: 1px solid #ddd; border-radius: 10px;
+    font-size: 16px; outline: none;
+  }
+  .field input:focus { border-color: #ff5252; }
+  .submit-btn {
+    width: 100%; padding: 13px; border: none; border-radius: 40px;
+    background: linear-gradient(135deg,#ff5252,#d32f2f);
+    color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 6px;
+  }
+
+  /* 全屏结果 */
+  .result {
+    position: fixed; inset: 0; background: linear-gradient(160deg,#fff,#fff7e6);
+    z-index: 999; display: none; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; padding: 30px;
+  }
+  .result.show { display: flex; animation: pop .4s ease; }
+  .result .big { font-size: 70px; margin-bottom: 16px; }
+  .result h2 { font-size: 34px; color: #c62828; margin-bottom: 10px; }
+  .result p { color: #888; font-size: 15px; margin-bottom: 30px; line-height: 1.7; }
+  @keyframes pop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+  .loading {
+    position: fixed; inset: 0; background: rgba(255,255,255,.96); z-index: 998;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .loading.show { display: flex; }
+  .spinner {
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 5px solid #ffe0b2; border-top-color: #ff5252;
+    animation: spin 0.8s linear infinite; margin-bottom: 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading p { color: #8d6e63; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="brand">🎁 幸运大抽奖</div>
+  <div class="slogan">100% 中奖 · 每人限抽 1 次</div>
+
+  <div class="wheel-box">
+    <div class="wheel" id="wheel"></div>
+    <div class="pointer"></div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn">🎰 开始抽奖</button>
+
+  <!-- 填写信息 -->
+  <div class="form-card" id="formCard" style="display:none; margin-top:24px;">
+    <h3>🏆 恭喜你抽中大奖！</h3>
+    <div class="field"><label>姓名</label><input id="fName" placeholder="请输入姓名" type="text"></div>
+    <div class="field"><label>手机号</label><input id="fPhone" placeholder="请输入手机号" type="tel"></div>
+    <div class="field"><label>收货地址</label><input id="fAddr" placeholder="请输入详细地址" type="text"></div>
+    <button class="submit-btn" id="submitBtn">提交领奖</button>
+  </div>
+</div>
+
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <p>正在核实中奖信息...</p>
+</div>
+
+<div class="result" id="result">
+  <div class="big">🤡</div>
+  <h2>恭喜你被耍了！</h2>
+  <p>中奖是不可能的<br>这只是个整蛊页面，用来逗你玩的 😝<br><br>不过……你填的个人信息<br>我（开发者）其实根本收不到，放心</p>
+  <a class="btn btn-gold" href="index.html" style="text-decoration:none">再整一个朋友</a>
+</div>
+
+<script>
+/* ================= 在这里改转盘/文案 ================= */
+var config = {
+  prizes: ['谢谢参与','iPhone 16 Pro Max','5000元红包','再来一次','谢谢参与','iPhone 16 Pro Max'],
+  winner: 1,                 // 永远停在 prizes[winner]
+  prizeName: 'iPhone 16 Pro Max',
+  prizeEmoji: '📱'
+};
+/* ================================================= */
+
+var wheel = document.getElementById('wheel');
+var segColors = ['#fff3e0','#ffe0b2','#fff3e0','#ffe0b2','#fff3e0','#ffe0b2'];
+var segs = config.prizes.length;
+var segAngle = 360 / segs;
+
+// 绘制转盘
+var segHtml = '';
+for (var i = 0; i < segs; i++) {
+  var rot = i * segAngle - 90; // 起始于顶部
+  segHtml += '<div class="seg" style="background:' + segColors[i] + '; transform: rotate(' + rot + 'deg) skewY(' + (90 - segAngle) + 'deg);">' +
+             '<span style="transform: translate(-50%,0) rotate(' + (90 - segAngle/2) + 'deg) skewY(-' + (90 - segAngle) + 'deg)">' + config.prizes[i] + '</span></div>';
+}
+wheel.innerHTML = segHtml;
+
+var spinning = false;
+var currentRot = 0;
+document.getElementById('spinBtn').addEventListener('click', function () {
+  if (spinning) return;
+  spinning = true;
+  var btn = this;
+  btn.disabled = true;
+
+  // 目标：指针（顶部，0°）对准 winner 扇区中心
+  var targetSegCenter = config.winner * segAngle + segAngle / 2;
+  // 转盘顺时针旋转；要让扇区中心转到 0°（顶部指针处），需要旋转 -(targetSegCenter)
+  // 多加 5 圈
+  var targetRot = currentRot + 360 * 5 - (targetSegCenter - currentRot % 360 + 360) % 360;
+  currentRot = targetRot;
+  wheel.style.transform = 'rotate(' + targetRot + 'deg)';
+
+  setTimeout(function () {
+    document.getElementById('formCard').style.display = 'block';
+    spinning = false;
+    btn.disabled = false;
+    btn.textContent = '已中奖，去领奖 👇';
+  }, 4300);
+});
+
+document.getElementById('submitBtn').addEventListener('click', function () {
+  var n = document.getElementById('fName').value.trim();
+  if (!n) { alert('请输入姓名～'); return; }
+  document.getElementById('loading').classList.add('show');
+  setTimeout(function () {
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('result').classList.add('show');
+  }, 2000);
+});
+</script>
+</body>
+</html>
