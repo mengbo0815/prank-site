@@ -10,7 +10,8 @@
 | `lottery.html` | 假中奖：转盘必中 iPhone，填完信息弹"恭喜你被耍了" |
 | `chat.html` | 假聊天记录：伪造微信对话，点文字可编辑，用于截图 |
 | `scare.html` | 惊吓弹窗：伪装"今日运势测试"，数秒后全屏鬼脸 + 尖叫 |
-| `index.html` | 入口页（伪装成"网络检测工具"，藏 4 个入口 + 随机整一个） |
+| `challenge.html` | 答题闯关：5 道题限时作答，答对加分，答错/超时触发惊吓惩罚，通关发假大奖 |
+| `index.html` | 入口页（伪装成"网络检测工具"，藏 5 个入口 + 随机整一个） |
 
 ## 发给朋友的话术
 
@@ -27,6 +28,7 @@
 - **中奖奖品 / 转盘文案** → `lottery.html` 顶部 `config.prizes`、`config.winner`
 - **聊天内容 / 好友昵称** → `chat.html` 顶部 `config.messages`、`config.friendName`
 - **惊吓触发时间 / 音效开关** → `scare.html` 顶部 `config.delayMs`、`config.sound`
+- **闯关题目 / 限时 / 通关线 / 奖励** → `challenge.html` 顶部 `config.questions`、`config.timePerQ`、`config.passScore`、`config.rewardAmount`（每题 `punish` 字段是答错时的嘲讽文案）
 
 ## 如何新增页面
 

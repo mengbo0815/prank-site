@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>终极智力闯关</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  body { background: linear-gradient(160deg,#eef2ff,#fdf4ff); min-height: 100vh; }
+  .wrap { max-width: 420px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  /* 顶栏：进度 + 分数 */
+  .hud { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .hud .qno { font-size: 14px; color: #666; font-weight: 600; }
+  .hud .score { font-size: 14px; color: #7c5cff; font-weight: 700; }
+
+  /* 倒计时条 */
+  .timer-wrap { height: 8px; background: #e5e5ea; border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+  .timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg,#22c55e,#facc15,#ef4444); border-radius: 4px; transition: width .2s linear; }
+  .timer-bar.danger { background: #ef4444; }
+
+  /* 题目卡 */
+  .q-card {
+    background: #fff; border-radius: 18px; padding: 26px 20px; text-align: center;
+    box-shadow: 0 8px 30px rgba(120,80,255,.1); margin-bottom: 22px;
+    min-height: 120px; display: flex; align-items: center; justify-content: center;
+  }
+  .q-card h2 { font-size: 20px; color: #333; line-height: 1.5; }
+
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .opt {
+    background: #fff; border: 2px solid #e8e8ee; border-radius: 14px;
+    padding: 18px 10px; font-size: 16px; font-weight: 600; color: #444;
+    cursor: pointer; transition: transform .1s, border-color .15s;
+  }
+  .opt:active { transform: scale(.95); }
+  .opt.correct { border-color: #22c55e; background: #f0fff4; color: #16a34a; }
+  .opt.wrong { border-color: #ef4444; background: #fff0f0; color: #dc2626; animation: wobble .4s; }
+  @keyframes wobble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+  /* 反馈条 */
+  .feedback { text-align: center; font-size: 15px; font-weight: 600; margin-top: 16px; min-height: 24px; }
+  .feedback.ok { color: #16a34a; }
+  .feedback.bad { color: #dc2626; }
+
+  /* 开始页 */
+  .start-card { text-align: center; padding: 40px 20px; }
+  .start-card .em { font-size: 64px; }
+  .start-card h1 { font-size: 24px; margin: 14px 0 8px; color: #333; }
+  .start-card p { color: #888; font-size: 14px; line-height: 1.8; margin-bottom: 26px; }
+  .rule-row { text-align: left; font-size: 13px; color: #999; margin: 6px 10px; }
+  .rule-row b { color: #7c5cff; }
+
+  /* 全屏层（惩罚 / 奖励 / 结算）通用 */
+  .screen {
+    position: fixed; inset: 0; z-index: 9990;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 30px;
+  }
+  .screen.show { display: flex; }
+
+  /* 惩罚：黑屏惊吓 */
+  .punish { background: #000; cursor: default; user-select: none; }
+  .punish.show { animation: shake .12s infinite; }
+  @keyframes shake {
+    0% { transform: translate(0,0); } 25% { transform: translate(-7px,4px); }
+    50% { transform: translate(5px,-5px); } 75% { transform: translate(-4px,-5px); }
+    100% { transform: translate(6px,3px); }
+  }
+  .punish .face { font-size: 150px; line-height: 1; filter: drop-shadow(0 0 40px rgba(255,0,0,.55)); animation: zoom .3s ease-out; }
+  @keyframes zoom { 0% { transform: scale(.3); } 100% { transform: scale(1); } }
+  .punish .txt { color: #fff; font-size: 26px; font-weight: 800; margin-top: 26px; letter-spacing: 6px; text-shadow: 0 0 30px rgba(255,0,0,.8); }
+  .punish .sub { color: #bbb; font-size: 15px; margin-top: 12px; max-width: 300px; line-height: 1.7; }
+  .punish .continue { margin-top: 34px; padding: 12px 34px; border: 1px solid #ff5252; border-radius: 30px; background: rgba(255,82,82,.12); color: #ff8585; font-size: 16px; cursor: pointer; }
+
+  /* 奖励：金色庆祝 */
+  .reward { background: linear-gradient(160deg,#fff8e1,#ffe0b2); }
+  .reward .trophy { font-size: 90px; animation: bounce 1s infinite; }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  .reward h2 { font-size: 32px; color: #b45309; margin: 10px 0 4px; }
+  .reward .amount { font-size: 44px; font-weight: 800; color: #d97706; margin: 8px 0; }
+  .reward p { color: #92400e; font-size: 15px; margin-bottom: 26px; line-height: 1.7; }
+  .confetti { position: fixed; font-size: 22px; animation: fall 2.4s linear forwards; pointer-events: none; z-index: 9989; }
+  @keyframes fall { 0% { transform: translateY(-40px) rotate(0); opacity: 1; } 100% { transform: translateY(110vh) rotate(360deg); opacity: .4; } }
+
+  /* 最终失败 */
+  .fail { background: #000; }
+  .fail .face { font-size: 130px; filter: drop-shadow(0 0 30px rgba(255,0,0,.5)); }
+  .fail h2 { color: #fff; font-size: 30px; margin: 20px 0 8px; letter-spacing: 4px; }
+  .fail p { color: #bbb; font-size: 15px; line-height: 1.8; max-width: 300px; margin-bottom: 26px; }
+  .fail .retry { padding: 12px 34px; border: 1px solid #ff5252; border-radius: 30px; background: rgba(255,82,82,.12); color: #ff8585; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app">
+
+  <!-- 开始页 -->
+  <div id="startView">
+    <div class="card start-card">
+      <div class="em">🧠</div>
+      <h1>终极智力闯关</h1>
+      <p>5 道智力题，限时挑战<br>答对过关有<b style="color:#d97706">神秘大奖</b>，答错…嘿嘿</p>
+      <button class="btn btn-red" id="startBtn" style="width:100%; padding:15px; font-size:18px;">🚀 开始挑战</button>
+      <div style="margin-top:22px;">
+        <div class="rule-row">⏱ 每题限时 <b>8 秒</b></div>
+        <div class="rule-row">✅ 答对 <b>≥3 题</b> 即可通关</div>
+        <div class="rule-row">❌ 答错 / 超时 → <b style="color:#ef4444">惩罚</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 答题视图 -->
+  <div id="quizView" style="display:none;">
+    <div class="hud">
+      <div class="qno" id="qno">第 1 / 5 题</div>
+      <div class="score" id="score">✅ 0 分</div>
+    </div>
+    <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+    <div class="q-card"><h2 id="qText">题目</h2></div>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+</div>
+
+<!-- 惩罚全屏 -->
+<div class="screen punish" id="punish">
+  <div class="face" id="punishFace">👻</div>
+  <div class="txt">答 错 了 !</div>
+  <div class="sub" id="punishSub"></div>
+  <button class="continue" id="punishNext">😭 我知道错了，继续</button>
+</div>
+
+<!-- 奖励全屏 -->
+<div class="screen reward" id="reward">
+  <div class="trophy">🏆</div>
+  <h2>闯关成功！</h2>
+  <div class="amount" id="rewardAmount"></div>
+  <p id="rewardText"></p>
+  <button class="btn btn-gold" id="rewardClaim" style="padding:13px 40px; font-size:17px;">🧧 领取奖励</button>
+</div>
+
+<!-- 最终失败 -->
+<div class="screen fail" id="fail">
+  <div class="face">💀</div>
+  <h2>闯关失败</h2>
+  <p id="failText"></p>
+  <button class="retry" id="retryBtn">🔁 再试一次</button>
+</div>
+
+<script src="assets/scare-sound.js"></script>
+<script>
+/* ================= 在这里改题目 / 奖励 / 惩罚 ================= */
+var config = {
+  timePerQ: 8,        // 每题限时（秒）
+  passScore: 3,       // 通关所需答对数（共 5 题）
+  questions: [
+    { q: '人每天大约需要睡多少小时才健康？',
+      options: ['8 小时', '24 小时', '25 小时', '不睡觉'],
+      answer: 1, punish: '常识题也能错？你平时是站着睡的吗 😏' },
+    { q: '1 + 1 等于几？',
+      options: ['2', '3', '11', '田'],
+      answer: 2, punish: '小学数学都还给老师了？' },
+    { q: '下面哪个是水果？',
+      options: ['土豆', '苹果', '辣椒', '茄子'],
+      answer: 3, punish: '茄子是水果（生物学上），没想到吧 😎' },
+    { q: '地球是什么形状的？',
+      options: ['圆的', '方的', '三角形的', '平的'],
+      answer: 0, punish: '这题都不确定的话…建议去读幼儿园' },
+    { q: '王先生的智商大约是多少？',
+      options: ['180', '250', '负无穷', '无法测量'],
+      answer: 1, punish: '哈哈别生气，题目是我定的 😝' }
+  ],
+  rewardAmount: '¥88888.00',
+  rewardText: '这是你的通关奖励！<br>（假的，但你的智商是真的高 😄）',
+  failText: '5 题答对 <b id="failScore"></b> 题，未达到通关线<br>惩罚就是：你的智商被我拿捏了 🤣<br><br>别灰心，再来一次也许能行'
+};
+/* ================================================= */
+
+var state = {
+  idx: 0, score: 0, running: false,
+  timer: null, timeLeft: 0, locked: false
+};
+var els = {
+  startView: document.getElementById('startView'),
+  quizView: document.getElementById('quizView'),
+  qno: document.getElementById('qno'),
+  score: document.getElementById('score'),
+  timerBar: document.getElementById('timerBar'),
+  qText: document.getElementById('qText'),
+  opts: document.getElementById('opts'),
+  feedback: document.getElementById('feedback'),
+  punish: document.getElementById('punish'),
+  punishFace: document.getElementById('punishFace'),
+  punishSub: document.getElementById('punishSub'),
+  reward: document.getElementById('reward'),
+  rewardAmount: document.getElementById('rewardAmount'),
+  rewardText: document.getElementById('rewardText'),
+  fail: document.getElementById('fail')
+};
+var FACES = ['👻', '💀', '👽', '😱', '🎃', '🤡'];
+var RANDOM_PUNISH = [
+  '回答错误，触发惩罚！',
+  '超时了，磨蹭什么呢！',
+  '这都答不对，你咋想的！'
+];
+
+function show(el) { el.style.display = 'flex'; }
+function hide(el) { el.style.display = 'none'; }
+
+function confetti() {
+  var emos = ['🎉', '🎊', '✨', '🥳', '💫', '🎈'];
+  for (var i = 0; i < 30; i++) {
+    var d = document.createElement('div');
+    d.className = 'confetti';
+    d.textContent = emos[Math.floor(Math.random() * emos.length)];
+    d.style.left = Math.random() * 100 + 'vw';
+    d.style.animationDelay = (Math.random() * 1.2) + 's';
+    document.body.appendChild(d);
+    setTimeout(function (e) { e.remove(); }, 3800);
+  }
+}
+
+/* ---- 惩罚 ---- */
+function triggerPunish(question) {
+  stopTimer();
+  els.punishFace.textContent = FACES[Math.floor(Math.random() * FACES.length)];
+  els.punishSub.textContent = question.punish;
+  show(els.punish);
+  window.ScareSound.play();
+}
+
+/* ---- 计时 ---- */
+function startTimer() {
+  state.timeLeft = config.timePerQ;
+  els.timerBar.style.width = '100%';
+  els.timerBar.classList.remove('danger');
+  state.timer = setInterval(function () {
+    state.timeLeft -= 0.1;
+    var pct = Math.max(0, state.timeLeft / config.timePerQ * 100);
+    els.timerBar.style.width = pct + '%';
+    if (pct < 30) els.timerBar.classList.add('danger');
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      // 超时按答错处理
+      state.locked = true;
+      triggerPunish(config.questions[state.idx]);
+    }
+  }, 100);
+}
+function stopTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+
+/* ---- 渲染题目 ---- */
+function renderQ() {
+  var q = config.questions[state.idx];
+  state.locked = false;
+  els.qno.textContent = '第 ' + (state.idx + 1) + ' / ' + config.questions.length + ' 题';
+  els.score.textContent = '✅ ' + state.score + ' 分';
+  els.qText.textContent = q.q;
+  els.feedback.textContent = '';
+  els.opts.innerHTML = '';
+  q.options.forEach(function (opt, i) {
+    var b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = opt;
+    b.addEventListener('click', function () { choose(i); });
+    els.opts.appendChild(b);
+  });
+  startTimer();
+}
+
+function choose(i) {
+  if (state.locked || !state.running) return;
+  state.locked = true;
+  stopTimer();
+  var q = config.questions[state.idx];
+  var btns = els.opts.children;
+
+  if (i === q.answer) {
+    btns[i].classList.add('correct');
+    state.score++;
+    els.score.textContent = '✅ ' + state.score + ' 分';
+    els.feedback.textContent = '✅ 答对了！';
+    els.feedback.className = 'feedback ok';
+    setTimeout(next, 900);
+  } else {
+    btns[i].classList.add('wrong');
+    if (q.answer >= 0 && btns[q.answer]) btns[q.answer].classList.add('correct');
+    els.feedback.textContent = '❌ 答错了…';
+    els.feedback.className = 'feedback bad';
+    triggerPunish(q);
+  }
+}
+
+function next() {
+  state.idx++;
+  if (state.idx >= config.questions.length) { finish(); return; }
+  renderQ();
+}
+
+function finish() {
+  state.running = false;
+  if (state.score >= config.passScore) {
+    els.rewardAmount.textContent = config.rewardAmount;
+    els.rewardText.innerHTML = config.rewardText;
+    confetti();
+    show(els.reward);
+  } else {
+    document.getElementById('failScore').textContent = state.score;
+    els.failText.innerHTML = config.failText;
+    show(els.fail);
+  }
+}
+
+/* ---- 事件 ---- */
+document.getElementById('startBtn').addEventListener('click', function () {
+  state.running = true;
+  hide(els.startView);
+  els.quizView.style.display = 'block';
+  renderQ();
+});
+
+document.getElementById('punishNext').addEventListener('click', function () {
+  hide(els.punish);
+  next();
+});
+
+document.getElementById('rewardClaim').addEventListener('click', function () {
+  hide(els.reward);
+  state.idx = 0; state.score = 0;
+  hide(els.quizView);
+  show(els.startView);
+});
+
+document.getElementById('retryBtn').addEventListener('click', function () {
+  hide(els.fail);
+  state.idx = 0; state.score = 0;
+  hide(els.quizView);
+  show(els.startView);
+});
+</script>
+</body>
+</html>
