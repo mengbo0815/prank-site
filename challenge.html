@@ -158,11 +158,11 @@
     <div class="card start-card">
       <div class="em">🧠</div>
       <h1>终极智力闯关</h1>
-      <p>10 道智力题，限时挑战<br>答对过半，<b style="color:#d97706">神秘大奖立刻到账</b><br>答错…嘿嘿，有惊喜</p>
+      <p>12 道高难度挑战，六大类型<br>答对 <b style="color:#d97706">7 题</b>，神秘大奖立刻到账<br>答错…嘿嘿，有惊喜</p>
       <button class="btn btn-red" id="startBtn" style="width:100%; padding:15px; font-size:18px;">🚀 开始挑战</button>
       <div style="margin-top:22px;">
         <div class="rule-row">⏱ 每题限时 <b>10 秒</b></div>
-        <div class="rule-row">✅ 答对 <b>≥6 题</b> 即可通关</div>
+        <div class="rule-row">✅ 答对 <b>≥7 题</b> 即可通关</div>
         <div class="rule-row">❌ 答错 / 超时 → <b style="color:#ef4444">惩罚</b></div>
       </div>
     </div>
@@ -171,7 +171,7 @@
   <!-- 答题视图 -->
   <div id="quizView" style="display:none;">
     <div class="hud">
-      <div class="qno" id="qno">第 1 / 10 题</div>
+      <div class="qno" id="qno">第 1 / 12 题</div>
       <div class="score" id="score">✅ 0 分</div>
     </div>
     <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
@@ -241,7 +241,7 @@
 <div class="screen reveal2" id="reveal2">
   <div class="em">😂</div>
   <h2>转账是假的！</h2>
-  <p>但是你的智商是真的高<br>10 题答对 <b id="revealScore">0</b> 题，属实大聪明<br><br>钱呢，是没到账的<br>快乐呢，是到位了的 🎉</p>
+  <p>但是你的智商是真的高<br>12 题答对 <b id="revealScore">0</b> 题，属实大聪明<br><br>钱呢，是没到账的<br>快乐呢，是到位了的 🎉</p>
   <a class="btn btn-red" href="index.html" style="text-decoration:none">再整一个朋友</a>
 </div>
 
@@ -258,43 +258,53 @@
 /* ================= 在这里改题目 / 奖励 / 惩罚 ================= */
 var config = {
   timePerQ: 10,       // 每题限时（秒）
-  passScore: 6,       // 通关所需答对数（共 10 题）
+  passScore: 7,       // 通关所需答对数（共 12 题）
   rewardAmount: '88888',   // 奖励金额（元）
   rewardPayer: '王先生',   // 付款方名称
   rewardNote: '通关奖励，再接再厉',
   questions: [
-    /* —— 热身 —— */
-    { q: '一天有多少个小时？',
-      options: ['12 小时', '24 小时', '36 小时', '8 小时'],
-      answer: 1, punish: '连这都错…你今天出门了吗？' },
-    { q: '一年有多少个月？',
-      options: ['10 个月', '11 个月', '13 个月', '12 个月'],
-      answer: 3, punish: '这题错得就有点离谱了啊' },
-    /* —— 开整 —— */
-    { q: '1 + 1 等于几？',
-      options: ['2', '3', '11', '田'],
-      answer: 2, punish: '都说智力题了，肯定有坑啊 😏' },
-    { q: '下面哪个是水果？',
-      options: ['土豆', '苹果', '辣椒', '茄子'],
-      answer: 3, punish: '茄子是水果（生物学上），冷知识+1' },
-    { q: '汉字「日」有几画？',
-      options: ['3 画', '4 画', '5 画', '6 画'],
-      answer: 1, punish: '「日」是 4 画！多少人一直写 3 画' },
-    { q: '章鱼有几颗心脏？',
-      options: ['1 颗', '2 颗', '3 颗', '4 颗'],
-      answer: 2, punish: '章鱼有 3 颗心脏，冷知识+2' },
-    { q: '哪种动物由雄性负责生宝宝？',
-      options: ['企鹅', '海豚', '海马', '鲸鱼'],
-      answer: 2, punish: '海马爸爸生宝宝，冷知识+3' },
-    { q: '人打喷嚏的时候，心跳会怎样？',
-      options: ['加快', '停止一瞬间', '变慢', '不变'],
-      answer: 1, punish: '打喷嚏时心跳会短暂停一下，没吓到你吧' },
-    { q: '中国面积最大的省级行政区是？',
-      options: ['河南', '四川', '内蒙古', '新疆'],
-      answer: 3, punish: '新疆最大！你老家河南得排十几名开外 😂' },
-    { q: '现在答题的这位是谁？',
-      options: ['天才', '大聪明', '笨蛋', '普通人'],
-      answer: 1, punish: '承认自己是大聪明了吧 🤣' }
+    /* —— 脑筋急转弯 —— */
+    { type: '🧠 脑筋急转弯', q: '什么东西越洗越脏？',
+      options: ['衣服', '肥皂', '手', '水'],
+      answer: 3, punish: '水越洗越脏，这都想不到？' },
+    { type: '🧠 脑筋急转弯', q: '什么水永远不能喝？',
+      options: ['泉水', '汽水', '海水', '薪水'],
+      answer: 3, punish: '薪水不能喝，但发薪水的日子能笑 😄' },
+    /* —— 猜成语 —— */
+    { type: '📜 猜成语', q: '「最贵的字」打一成语',
+      options: ['字字珠玑', '一字千金', '白纸黑字', '千字一文'],
+      answer: 1, punish: '一字千金都不会，你的字得倒贴钱了吧' },
+    { type: '📜 猜成语', q: '「最吝啬的人」打一成语',
+      options: ['锱铢必较', '一毛不拔', '铁公鸡', '精打细算'],
+      answer: 1, punish: '一毛不拔——等等，你是不是在说我？' },
+    /* —— 诗词对接 —— */
+    { type: '📖 诗词对接', q: '春风得意马蹄疾，下一句是？',
+      options: ['千里江陵一日还', '何处春江无月明', '一日看尽长安花', '长安一片月'],
+      answer: 2, punish: '孟郊的《登科后》，你居然没背过？' },
+    { type: '📖 诗词对接', q: '人生自古谁无死，下一句是？',
+      options: ['化作春泥更护花', '留取丹心照汗青', '不破楼兰终不还', '蜡炬成灰泪始干'],
+      answer: 1, punish: '文天祥听了都想从零丁洋里爬起来' },
+    /* —— 冷知识 —— */
+    { type: '🔬 冷知识', q: '哪种食物放几千年都不会变质？',
+      options: ['奶酪', '蜂蜜', '巧克力', '罐头'],
+      answer: 1, punish: '考古挖出的千年蜂蜜都能吃，你居然选奶酪' },
+    { type: '🔬 冷知识', q: '人体最大的器官是？',
+      options: ['肝脏', '皮肤', '大脑', '肺'],
+      answer: 1, punish: '皮肤是最大器官！你每天靠它活着呢' },
+    /* —— 科技前沿 —— */
+    { type: '🚀 科技前沿', q: '中国的「九章三号」是什么？',
+      options: ['超级计算机', '量子计算原型机', '光刻机', '载人飞船'],
+      answer: 1, punish: '九章三号是量子计算原型机，现代常识啊' },
+    { type: '🚀 科技前沿', q: '2025 年发布 GPT-5 的是哪家公司？',
+      options: ['Google', 'Anthropic', 'OpenAI', 'Meta'],
+      answer: 2, punish: 'GPT-5 是 OpenAI 的，2025 年的大新闻你不知道？' },
+    /* —— 大学微积分 —— */
+    { type: '📐 微积分', q: '∫₀¹ x dx = ?',
+      options: ['1/2', '1', '2', '0'],
+      answer: 0, punish: '∫₀¹ x dx = 1/2，你高数是不是逃课了？' },
+    { type: '📐 微积分', q: 'lim(x→0) sin(x) / x = ?',
+      options: ['0', '∞', '1', '不存在'],
+      answer: 2, punish: '经典极限 sin(x)/x → 1，你的高数老师要哭了' }
   ]
 };
 /* ================================================= */
@@ -371,7 +381,7 @@ function renderQ() {
   state.locked = false;
   els.qno.textContent = '第 ' + (state.idx + 1) + ' / ' + config.questions.length + ' 题';
   els.score.textContent = '✅ ' + state.score + ' 分';
-  els.qTag.textContent = (state.idx < 2) ? '热身关' : '第 ' + (state.idx + 1) + ' 关';
+  els.qTag.textContent = q.type || ('第 ' + (state.idx + 1) + ' 关');
   els.qText.textContent = q.q;
   els.feedback.textContent = '';
   els.opts.innerHTML = '';
@@ -454,7 +464,7 @@ function finish() {
     startFireworks();
   } else {
     document.getElementById('failText').innerHTML =
-      '10 题答对 <b>' + state.score + '</b> 题，未达到通关线<br>' +
+      config.questions.length + ' 题答对 <b>' + state.score + '</b> 题，未达到通关线<br>' +
       '惩罚就是：你的智商被我拿捏了 🤣<br><br>别灰心，再来一次也许能行';
     show(els.fail);
   }
